@@ -1,0 +1,6 @@
+bin/
+.vscode/
+*.exe
+all-src.txt
+.gitattributes
+#.env # переменные окружения

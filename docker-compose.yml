@@ -1,0 +1,42 @@
+services:
+  go-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: on-failure
+    image: tvadim1/go-app:1.0.0
+    container_name: gocont123
+    ports:
+      - ${SERVER_PORT}:8080
+    env_file:
+      - .env
+    depends_on:
+      my-db-service:
+        condition: service_healthy
+
+  my-db-service:
+    image: postgres:18.3
+    restart: on-failure
+    container_name: pgcont123
+    shm_size: 128mb 
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_DB_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_DB_PASSWORD}
+    ports:
+      - ${POSTGRES_PORT}:5432
+    env_file:
+      - .env
+    volumes:
+      - my_postgres_data2:/var/lib/postgresql
+      - ./migrations/000001_init_schema.up.sql:/docker-entrypoint-initdb.d/000001_init_schema.up.sql
+
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_DB_USER} -d ${POSTGRES_DB}" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  my_postgres_data2: {}
